@@ -3,24 +3,11 @@ This is a WEB API that works as a microservice within the Toposoid project.
 Toposoid is a knowledge base construction platform.(see [Toposoid　Root Project](https://github.com/toposoid/toposoid.git))
 This microservice provides the ability to identify the input text as a distributed representation using the [Bert model](https://github.com/google-research/bert) and match it against the knowledge graph. 
 
-[![Test And Build](https://github.com/toposoid/toposoid-deduction-unit-sentence-vector-match-web/actions/workflows/action.yml/badge.svg)](https://github.com/toposoid/toposoid-deduction-unit-sentence-vector-match-web/actions/workflows/action.yml)
-* API Image
-  * Input
-  * <img width="1013" src="https://github.com/toposoid/toposoid-deduction-unit-sentence-vector-match-web/assets/82787843/7313cb49-2d13-4563-8997-e94f9ed548ae">
-  * Output
-  * <img width="1166" src="https://github.com/toposoid/toposoid-deduction-unit-exact-match-web/assets/82787843/34851da1-5555-47bd-9cf6-6a84dcc8a81a">
-
+[![.github/workflows/action-main.yml](https://github.com/toposoid/toposoid-deduction-unit-sentence-vector-match-web/actions/workflows/action-main.yml/badge.svg)](https://github.com/toposoid/toposoid-deduction-unit-sentence-vector-match-web/actions/workflows/action-main.yml)
 
 ## Requirements
-* Docker version 20.10.x, or later
-* docker-compose version 1.22.x
-* The following microservices must be running
-  * scala-data-accessor-neo4j-web
-  * toposoid/toposoid-common-nlp-japanese-web
-  * toposoid/toposoid-common-nlp-english-web
-  * toposoid/data-accessor-weaviate-web
-  * semitechnologies/weaviate 
-  * neo4j
+* Docker version 29.4.x, or later
+* docker-compose version 5.1.x
 
 ## Recommended Environment For Standalone
 * Required: at least 16GB of RAM
@@ -29,16 +16,18 @@ This microservice provides the ability to identify the input text as a distribut
 
 ## Setup For Standalone
 ```bssh
-docker-compose up
+docker compose up
 ```
 The first startup takes a long time until docker pull finishes.
 
 ## Usage
+- Execute the following on the Docker host.
+
 ```bash
 # Please refer to the following for information on registering data to try searching.
 # ref. https://github.com/toposoid/toposoid-knowledge-register-web
 #for example
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-sentence-vector-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-sentence-vector-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "premiseList": [],
     "premiseLogicRelation": [],
     "claimList": [
@@ -47,367 +36,419 @@ curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STAT
             "lang": "ja_JP",
             "extentInfoJson": "{}",
             "isNegativeSentence": false,
-            "knowledgeForImages":[]
+            "knowledgeForImages":[],
+            "knowledgeForTables": [],
+            "knowledgeForDocument": {
+              "id": "",
+              "filename": "",
+              "url": "",
+              "titleOfTopPage": ""
+            },
+            "documentPageReference": {
+              "pageNo": -1,
+              "references": [],
+              "tableOfContents": [],
+              "headlines": []                
+            }     
         }
     ],
     "claimLogicRelation": [
     ]
 }
-' http://localhost:9002/regist
+' http://localhost:9002/registerForManual
 
 
 # Deduction
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{"analyzedSentenceObjects": [
-        {
-            "nodeMap": {
-                "9c344035-3c62-4c06-8849-4f17d28a657c-4": {
-                    "nodeId": "9c344035-3c62-4c06-8849-4f17d28a657c-4",
-                    "propositionId": "5573eaeb-06c3-4498-a92c-86176eb1f39c",
-                    "sentenceId": "9c344035-3c62-4c06-8849-4f17d28a657c",
-                    "predicateArgumentStructure": {
-                        "currentId": 4,
-                        "parentId": 5,
-                        "isMainSection": false,
-                        "surface": "どの",
-                        "normalizedName": "どの",
-                        "dependType": "D",
-                        "caseType": "連体",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "どの",
-                        "surfaceYomi": "どの",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "指示詞,連体詞形態指示詞,*,*"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "": ""
-                        },
-                        "domains": {
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                },
-                "9c344035-3c62-4c06-8849-4f17d28a657c-0": {
-                    "nodeId": "9c344035-3c62-4c06-8849-4f17d28a657c-0",
-                    "propositionId": "5573eaeb-06c3-4498-a92c-86176eb1f39c",
-                    "sentenceId": "9c344035-3c62-4c06-8849-4f17d28a657c",
-                    "predicateArgumentStructure": {
-                        "currentId": 0,
-                        "parentId": 1,
-                        "isMainSection": false,
-                        "surface": "自然界の",
-                        "normalizedName": "自然",
-                        "dependType": "D",
-                        "caseType": "ノ格",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "しぜんかい?境",
-                        "surfaceYomi": "しぜんかいの",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "副詞,*,*,*"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "": "",
-                            "界": "抽象物"
-                        },
-                        "domains": {
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                },
-                "9c344035-3c62-4c06-8849-4f17d28a657c-3": {
-                    "nodeId": "9c344035-3c62-4c06-8849-4f17d28a657c-3",
-                    "propositionId": "5573eaeb-06c3-4498-a92c-86176eb1f39c",
-                    "sentenceId": "9c344035-3c62-4c06-8849-4f17d28a657c",
-                    "predicateArgumentStructure": {
-                        "currentId": 3,
-                        "parentId": 6,
-                        "isMainSection": false,
-                        "surface": "なく",
-                        "normalizedName": "無い",
-                        "dependType": "D",
-                        "caseType": "連用",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "ない",
-                        "surfaceYomi": "なく",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "形容詞,*,イ形容詞アウオ段,基本連用形"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "": ""
-                        },
-                        "domains": {
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                },
-                "9c344035-3c62-4c06-8849-4f17d28a657c-6": {
-                    "nodeId": "9c344035-3c62-4c06-8849-4f17d28a657c-6",
-                    "propositionId": "5573eaeb-06c3-4498-a92c-86176eb1f39c",
-                    "sentenceId": "9c344035-3c62-4c06-8849-4f17d28a657c",
-                    "predicateArgumentStructure": {
-                        "currentId": 6,
-                        "parentId": -1,
-                        "isMainSection": true,
-                        "surface": "成立する。",
-                        "normalizedName": "成立",
-                        "dependType": "D",
-                        "caseType": "文末",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "せいりつ",
-                        "surfaceYomi": "せいりつする。",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "名詞,サ変名詞,*,*",
-                            "動詞,*,サ変動詞,基本形",
-                            "特殊,句点,*,*"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "成立": "抽象物"
-                        },
-                        "domains": {
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                },
-                "9c344035-3c62-4c06-8849-4f17d28a657c-2": {
-                    "nodeId": "9c344035-3c62-4c06-8849-4f17d28a657c-2",
-                    "propositionId": "5573eaeb-06c3-4498-a92c-86176eb1f39c",
-                    "sentenceId": "9c344035-3c62-4c06-8849-4f17d28a657c",
-                    "predicateArgumentStructure": {
-                        "currentId": 2,
-                        "parentId": 3,
-                        "isMainSection": false,
-                        "surface": "例外",
-                        "normalizedName": "例外",
-                        "dependType": "D",
-                        "caseType": "未格",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "れいがい",
-                        "surfaceYomi": "れいがい",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "名詞,普通名詞,*,*"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "例外": "抽象物"
-                        },
-                        "domains": {
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                },
-                "9c344035-3c62-4c06-8849-4f17d28a657c-5": {
-                    "nodeId": "9c344035-3c62-4c06-8849-4f17d28a657c-5",
-                    "propositionId": "5573eaeb-06c3-4498-a92c-86176eb1f39c",
-                    "sentenceId": "9c344035-3c62-4c06-8849-4f17d28a657c",
-                    "predicateArgumentStructure": {
-                        "currentId": 5,
-                        "parentId": 6,
-                        "isMainSection": false,
-                        "surface": "慣性系でも",
-                        "normalizedName": "慣性",
-                        "dependType": "D",
-                        "caseType": "デ格",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "かんせいけい",
-                        "surfaceYomi": "かんせいけいでも",
-                        "modalityType": "-",
-                        "parallelType": "AND",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "名詞,普通名詞,*,*"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "": "",
-                            "系": "抽象物"
-                        },
-                        "domains": {
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                },
-                "9c344035-3c62-4c06-8849-4f17d28a657c-1": {
-                    "nodeId": "9c344035-3c62-4c06-8849-4f17d28a657c-1",
-                    "propositionId": "5573eaeb-06c3-4498-a92c-86176eb1f39c",
-                    "sentenceId": "9c344035-3c62-4c06-8849-4f17d28a657c",
-                    "predicateArgumentStructure": {
-                        "currentId": 1,
-                        "parentId": 6,
-                        "isMainSection": false,
-                        "surface": "物理法則は",
-                        "normalizedName": "物理",
-                        "dependType": "D",
-                        "caseType": "未格",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "ぶつりほうそく",
-                        "surfaceYomi": "ぶつりほうそくは",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "名詞,普通名詞,*,*"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "物理": "抽象物",
-                            "法則": "抽象物"
-                        },
-                        "domains": {
-                            "物理": "教育・学習;科学・技術",
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                }
+curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+  "analyzedSentenceObjects": [
+    {
+      "nodeMap": {
+        "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-2": {
+          "localContext": {
+            "domains": {
+              "": ""
             },
-            "edgeList": [
-                {
-                    "sourceId": "9c344035-3c62-4c06-8849-4f17d28a657c-5",
-                    "destinationId": "9c344035-3c62-4c06-8849-4f17d28a657c-6",
-                    "caseStr": "デ格",
-                    "dependType": "D",
-                    "parallelType": "AND",
-                    "hasInclusion": false,
-                    "logicType": "-"
-                },
-                {
-                    "sourceId": "9c344035-3c62-4c06-8849-4f17d28a657c-4",
-                    "destinationId": "9c344035-3c62-4c06-8849-4f17d28a657c-5",
-                    "caseStr": "連体",
-                    "dependType": "D",
-                    "parallelType": "-",
-                    "hasInclusion": false,
-                    "logicType": "-"
-                },
-                {
-                    "sourceId": "9c344035-3c62-4c06-8849-4f17d28a657c-3",
-                    "destinationId": "9c344035-3c62-4c06-8849-4f17d28a657c-6",
-                    "caseStr": "連用",
-                    "dependType": "D",
-                    "parallelType": "-",
-                    "hasInclusion": false,
-                    "logicType": "-"
-                },
-                {
-                    "sourceId": "9c344035-3c62-4c06-8849-4f17d28a657c-2",
-                    "destinationId": "9c344035-3c62-4c06-8849-4f17d28a657c-3",
-                    "caseStr": "未格",
-                    "dependType": "D",
-                    "parallelType": "-",
-                    "hasInclusion": false,
-                    "logicType": "-"
-                },
-                {
-                    "sourceId": "9c344035-3c62-4c06-8849-4f17d28a657c-1",
-                    "destinationId": "9c344035-3c62-4c06-8849-4f17d28a657c-6",
-                    "caseStr": "未格",
-                    "dependType": "D",
-                    "parallelType": "-",
-                    "hasInclusion": false,
-                    "logicType": "-"
-                },
-                {
-                    "sourceId": "9c344035-3c62-4c06-8849-4f17d28a657c-0",
-                    "destinationId": "9c344035-3c62-4c06-8849-4f17d28a657c-1",
-                    "caseStr": "ノ格",
-                    "dependType": "D",
-                    "parallelType": "-",
-                    "hasInclusion": false,
-                    "logicType": "-"
-                }
+            "categories": {
+              "例外": "抽象物"
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "例外",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "れいがい",
+            "normalizedNameYomi": "れいがい",
+            "parentId": 3,
+            "isDenialWord": false,
+            "normalizedName": "例外",
+            "currentId": 2,
+            "morphemes": [
+              "名詞,普通名詞,*,*"
             ],
-            "knowledgeBaseSemiGlobalNode": {
-                "nodeId": "9c344035-3c62-4c06-8849-4f17d28a657c",
-                "propositionId": "5573eaeb-06c3-4498-a92c-86176eb1f39c",
-                "sentenceId": "9c344035-3c62-4c06-8849-4f17d28a657c",
-                "sentence": "自然界の物理法則は例外なくどの慣性系でも成立する。",
-                "sentenceType": 1,
-                "localContextForFeature": {
-                    "lang": "ja_JP",
-                    "knowledgeFeatureReferences": []
-                }
+            "isMainSection": false,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "未格"
+          },
+          "propositionId": "7c7bcc76-e0fb-48d7-b6a9-9a0c622daa90",
+          "nodeId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-2",
+          "sentenceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d"
+        },
+        "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-3": {
+          "localContext": {
+            "domains": {
+              "": ""
             },
-            "deductionResult": {
-                "status": false,
-                "coveredPropositionResults": [],
-                "havePremiseInGivenProposition": false
-            }
+            "categories": {
+              "": ""
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "なく",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "なく",
+            "normalizedNameYomi": "ない",
+            "parentId": 6,
+            "isDenialWord": true,
+            "normalizedName": "無い",
+            "currentId": 3,
+            "morphemes": [
+              "形容詞,*,イ形容詞アウオ段,基本連用形"
+            ],
+            "isMainSection": false,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "連用"
+          },
+          "propositionId": "7c7bcc76-e0fb-48d7-b6a9-9a0c622daa90",
+          "nodeId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-3",
+          "sentenceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d"
+        },
+        "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-4": {
+          "localContext": {
+            "domains": {
+              "": ""
+            },
+            "categories": {
+              "": ""
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "どの",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "どの",
+            "normalizedNameYomi": "どの",
+            "parentId": 5,
+            "isDenialWord": false,
+            "normalizedName": "どの",
+            "currentId": 4,
+            "morphemes": [
+              "指示詞,連体詞形態指示詞,*,*"
+            ],
+            "isMainSection": false,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "連体"
+          },
+          "propositionId": "7c7bcc76-e0fb-48d7-b6a9-9a0c622daa90",
+          "nodeId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-4",
+          "sentenceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d"
+        },
+        "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-5": {
+          "localContext": {
+            "domains": {
+              "": ""
+            },
+            "categories": {
+              "": "",
+              "系": "抽象物"
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "慣性系でも",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "かんせいけいでも",
+            "normalizedNameYomi": "かんせいけい",
+            "parentId": 6,
+            "isDenialWord": false,
+            "normalizedName": "慣性",
+            "currentId": 5,
+            "morphemes": [
+              "名詞,普通名詞,*,*"
+            ],
+            "isMainSection": false,
+            "nodeType": 1,
+            "parallelType": "AND",
+            "isConditionalConnection": false,
+            "caseType": "デ格"
+          },
+          "propositionId": "7c7bcc76-e0fb-48d7-b6a9-9a0c622daa90",
+          "nodeId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-5",
+          "sentenceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d"
+        },
+        "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-0": {
+          "localContext": {
+            "domains": {
+              "": ""
+            },
+            "categories": {
+              "自然": "抽象物",
+              "界": "抽象物"
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "自然界の",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "しぜんかいの",
+            "normalizedNameYomi": "しぜんかい",
+            "parentId": 1,
+            "isDenialWord": false,
+            "normalizedName": "自然",
+            "currentId": 0,
+            "morphemes": [
+              "名詞,普通名詞,*,*"
+            ],
+            "isMainSection": false,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "ノ格"
+          },
+          "propositionId": "7c7bcc76-e0fb-48d7-b6a9-9a0c622daa90",
+          "nodeId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-0",
+          "sentenceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d"
+        },
+        "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-1": {
+          "localContext": {
+            "domains": {
+              "物理": "教育・学習;科学・技術",
+              "": ""
+            },
+            "categories": {
+              "物理": "抽象物",
+              "法則": "抽象物"
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "物理法則は",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "ぶつりほうそくは",
+            "normalizedNameYomi": "ぶつりほうそく",
+            "parentId": 6,
+            "isDenialWord": false,
+            "normalizedName": "物理",
+            "currentId": 1,
+            "morphemes": [
+              "名詞,普通名詞,*,*"
+            ],
+            "isMainSection": false,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "未格"
+          },
+          "propositionId": "7c7bcc76-e0fb-48d7-b6a9-9a0c622daa90",
+          "nodeId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-1",
+          "sentenceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d"
+        },
+        "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-6": {
+          "localContext": {
+            "domains": {
+              "": ""
+            },
+            "categories": {
+              "成立": "抽象物"
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "成立する。",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "せいりつする。",
+            "normalizedNameYomi": "せいりつ",
+            "parentId": -1,
+            "isDenialWord": false,
+            "normalizedName": "成立",
+            "currentId": 6,
+            "morphemes": [
+              "名詞,サ変名詞,*,*",
+              "動詞,*,サ変動詞,基本形",
+              "特殊,句点,*,*"
+            ],
+            "isMainSection": true,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "文末"
+          },
+          "propositionId": "7c7bcc76-e0fb-48d7-b6a9-9a0c622daa90",
+          "nodeId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-6",
+          "sentenceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d"
         }
-    ]
+      },
+      "edgeList": [
+        {
+          "hasInclusion": false,
+          "dependType": "D",
+          "parallelType": "AND",
+          "destinationId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-6",
+          "sourceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-5",
+          "logicType": "-",
+          "caseStr": "デ格"
+        },
+        {
+          "hasInclusion": false,
+          "dependType": "D",
+          "parallelType": "-",
+          "destinationId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-5",
+          "sourceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-4",
+          "logicType": "-",
+          "caseStr": "連体"
+        },
+        {
+          "hasInclusion": false,
+          "dependType": "D",
+          "parallelType": "-",
+          "destinationId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-6",
+          "sourceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-3",
+          "logicType": "-",
+          "caseStr": "連用"
+        },
+        {
+          "hasInclusion": false,
+          "dependType": "D",
+          "parallelType": "-",
+          "destinationId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-3",
+          "sourceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-2",
+          "logicType": "-",
+          "caseStr": "未格"
+        },
+        {
+          "hasInclusion": false,
+          "dependType": "D",
+          "parallelType": "-",
+          "destinationId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-6",
+          "sourceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-1",
+          "logicType": "-",
+          "caseStr": "未格"
+        },
+        {
+          "hasInclusion": false,
+          "dependType": "D",
+          "parallelType": "-",
+          "destinationId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-1",
+          "sourceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d-0",
+          "logicType": "-",
+          "caseStr": "ノ格"
+        }
+      ],
+      "knowledgeBaseSemiGlobalNode": {
+        "propositionId": "7c7bcc76-e0fb-48d7-b6a9-9a0c622daa90",
+        "localContextForFeature": {
+          "lang": "ja_JP",
+          "knowledgeFeatureReferences": []
+        },
+        "sentenceType": 1,
+        "documentId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d",
+        "sentenceId": "7e3284f4-f14f-402d-b5f0-cbaa49ed400d",
+        "sentence": "自然界の物理法則は例外なくどの慣性系でも成立する。"
+      },
+      "deductionResult": {
+        "authenticityType": 0,
+        "coveredPropositionEdges": [],
+        "evidenceKnowledgeList": [],
+        "deductionPhaseType": 1
+      }
+    }
+  ],
+  "deductionConfiguration": {
+    "actionModeType": 2,
+    "llmModel": "",
+    "llmModelHyperParameters": {},
+    "maxTargetKnowledgeCount": 10
+  }
 }' http://localhost:9103/execute
+```
+## Output
+```json
 ```
 
 ## For details on Input Json
