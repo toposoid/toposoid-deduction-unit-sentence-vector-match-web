@@ -27,7 +27,7 @@ The first startup takes a long time until docker pull finishes.
 # Please refer to the following for information on registering data to try searching.
 # ref. https://github.com/toposoid/toposoid-knowledge-register-web
 #for example
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-sentence-vector-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-sentence-vector-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-sentence-vector-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-sentence-vector-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "premiseList": [],
     "premiseLogicRelation": [],
     "claimList": [
@@ -59,7 +59,7 @@ TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /
 
 
 # Deduction
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-sentence-vector-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-sentence-vector-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-sentence-vector-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-sentence-vector-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
   "analyzedSentenceObjects": [
     {
       "nodeMap": {
